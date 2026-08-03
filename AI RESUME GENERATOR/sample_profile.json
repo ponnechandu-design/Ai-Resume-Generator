@@ -1,0 +1,18 @@
+{
+  "full_name": "Sarah Chen",
+  "job_title": "Data Analyst",
+  "email": "sarah.chen@example.com",
+  "phone": "555-0100",
+  "location": "Seattle, WA",
+  "summary": "I turn messy data into clear business insights.",
+  "skills": ["Python", "SQL", "Power BI"],
+  "experience": [
+    {
+      "company": "Northwind Labs",
+      "role": "Analyst",
+      "years": "2022-Present",
+      "details": "Built dashboards and automated reporting."
+    }
+  ],
+  "education": ["B.S. in Statistics, University of Washington"]
+}

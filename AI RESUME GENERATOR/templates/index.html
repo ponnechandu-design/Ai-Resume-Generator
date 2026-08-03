@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Resume Builder</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050816;
+        --panel: rgba(10, 18, 36, 0.82);
+        --panel-strong: rgba(16, 27, 49, 0.95);
+        --accent: #6c7cff;
+        --accent-2: #48e1c7;
+        --text: #f3f7ff;
+        --muted: #93a6bf;
+        --border: rgba(255, 255, 255, 0.12);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(108, 124, 255, 0.24), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(72, 225, 199, 0.18), transparent 30%),
+          linear-gradient(135deg, var(--bg), #101a31);
+        min-height: 100vh;
+      }
+
+      .app {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 28px;
+      }
+
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        margin-bottom: 24px;
+        padding: 24px 28px;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: linear-gradient(135deg, rgba(13, 23, 44, 0.95), rgba(12, 20, 38, 0.88));
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.24);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 0.78rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--accent-2);
+        font-weight: 700;
+      }
+
+      .hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(1.8rem, 2.4vw, 2.4rem);
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 720px;
+        line-height: 1.6;
+      }
+
+      .hero-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .badge {
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(108, 124, 255, 0.18);
+        color: #dce4ff;
+        font-weight: 700;
+        border: 1px solid rgba(108, 124, 255, 0.24);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 24px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 22px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(16px);
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .section {
+        padding: 14px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .section:first-of-type {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      .section-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        margin: 0 0 10px;
+        color: #dbe8ff;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        margin-bottom: 12px;
+        padding: 12px 13px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        background: rgba(3, 8, 20, 0.72);
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: rgba(108, 124, 255, 0.7);
+        box-shadow: 0 0 0 3px rgba(108, 124, 255, 0.16);
+      }
+
+      textarea {
+        min-height: 102px;
+        resize: vertical;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 12px 16px;
+        font-weight: 700;
+        cursor: pointer;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        color: #03101f;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(72, 225, 199, 0.18);
+      }
+
+      .action-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .secondary:hover {
+        box-shadow: none;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        background: rgba(72, 225, 199, 0.12);
+        color: #bcfbec;
+        border: 1px solid rgba(72, 225, 199, 0.2);
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .preview-shell {
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.96);
+      }
+
+      .preview-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #f3f6fb;
+        color: #43506a;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .preview-toolbar .dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .preview-toolbar .dots span {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        background: #d0d7e2;
+      }
+
+      .preview-meta {
+        color: #57708f;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      .preview {
+        white-space: pre-wrap;
+        line-height: 1.55;
+        color: #17304a;
+        padding: 24px 26px 28px;
+        min-height: 640px;
+        font-family: "Georgia", "Times New Roman", serif;
+        background: linear-gradient(180deg, #ffffff, #f7fbff);
+      }
+
+      .footer-note {
+        color: var(--muted);
+        margin-top: 10px;
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .app { padding: 16px; }
+        .hero {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .row { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">AI-powered resume studio</p>
+          <h1>Build a standout resume in minutes</h1>
+          <p>Shape your experience, refine your summary, and preview a polished resume that feels ready for the next opportunity.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="badge">Live preview</span>
+          <span class="badge">Modern layout</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="card">
+          <div class="card-header">
+            <h2>Resume details</h2>
+            <div class="action-group">
+              <button type="button" class="secondary" id="sampleBtn">Load sample</button>
+              <button type="button" class="secondary" id="clearBtn">Clear</button>
+              <button type="button" class="secondary" id="copyBtn">Copy</button>
+              <button type="button" class="secondary" id="downloadBtn">Download</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Contact details</h3>
+            <div class="row">
+              <div>
+                <label for="full_name">Full name</label>
+                <input id="full_name" value="Sarah Chen" />
+              </div>
+              <div>
+                <label for="job_title">Target role</label>
+                <input id="job_title" value="Data Analyst" />
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="email">Email</label>
+                <input id="email" value="sarah.chen@example.com" />
+              </div>
+              <div>
+                <label for="phone">Phone</label>
+                <input id="phone" value="555-0100" />
+              </div>
+            </div>
+            <label for="location">Location</label>
+            <input id="location" value="Seattle, WA" />
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Story & strengths</h3>
+            <label for="summary">Professional summary</label>
+            <textarea id="summary">I turn messy data into clear business insights and build trusted reporting for teams.</textarea>
+
+            <label for="skills">Skills</label>
+            <input id="skills" value="Python, SQL, Power BI, Data Visualization" />
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Experience & education</h3>
+            <label for="experience">Experience</label>
+            <textarea id="experience">Northwind Labs | Analyst | 2022-Present | Built dashboards and automated reporting.</textarea>
+
+            <label for="education">Education</label>
+            <textarea id="education">University of Washington | B.S. in Statistics | 2018-2022</textarea>
+          </div>
+
+          <div class="footer-note">Tip: paste your own details and watch the preview update instantly.</div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Live resume preview</h2>
+            <span class="status-pill" id="statusPill">Auto-saved locally</span>
+          </div>
+          <div class="preview-shell">
+            <div class="preview-toolbar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <span id="previewMeta" class="preview-meta">0 skills • 0 experience</span>
+            </div>
+            <div id="preview" class="preview"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const preview = document.getElementById('preview');
+      const previewMeta = document.getElementById('previewMeta');
+      const statusPill = document.getElementById('statusPill');
+      const generateBtn = document.getElementById('generateBtn');
+      const sampleBtn = document.getElementById('sampleBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const storageKey = 'resume-builder-draft';
+
+      const sampleProfile = {
+        full_name: 'Sarah Chen',
+        job_title: 'Data Analyst',
+        email: 'sarah.chen@example.com',
+        phone: '555-0100',
+        location: 'Seattle, WA',
+        summary: 'I turn messy data into clear business insights and build trusted reporting for teams.',
+        skills: 'Python, SQL, Power BI, Data Visualization',
+        experience: 'Northwind Labs | Analyst | 2022-Present | Built dashboards and automated reporting.\nApex Retail | Junior Analyst | 2020-2022 | Supported weekly performance reports.',
+        education: 'University of Washington | B.S. in Statistics | 2018-2022',
+      };
+
+      function parseSkills(value) {
+        return value.split(',').map((item) => item.trim()).filter(Boolean);
+      }
+
+      function parseExperience(value) {
+        return value
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const parts = line.split('|').map((entry) => entry.trim());
+            return {
+              company: parts[0] || '',
+              role: parts[1] || '',
+              years: parts[2] || '',
+              details: parts[3] || '',
+            };
+          });
+      }
+
+      function parseEducation(value) {
+        return value
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const parts = line.split('|').map((entry) => entry.trim());
+            return {
+              school: parts[0] || '',
+              degree: parts[1] || '',
+              years: parts[2] || '',
+            };
+          });
+      }
+
+      function getFormValues() {
+        return {
+          full_name: document.getElementById('full_name').value,
+          job_title: document.getElementById('job_title').value,
+          email: document.getElementById('email').value,
+          phone: document.getElementById('phone').value,
+          location: document.getElementById('location').value,
+          summary: document.getElementById('summary').value,
+          skills: document.getElementById('skills').value,
+          experience: document.getElementById('experience').value,
+          education: document.getElementById('education').value,
+        };
+      }
+
+      function buildResumeText() {
+        const profile = {
+          ...getFormValues(),
+          skills: parseSkills(getFormValues().skills),
+          experience: parseExperience(getFormValues().experience),
+          education: parseEducation(getFormValues().education),
+        };
+
+        const lines = [];
+        lines.push(profile.full_name);
+        lines.push(profile.job_title);
+        lines.push('');
+        lines.push('Contact Information');
+        lines.push('--------------------');
+        const contact = [profile.email, profile.phone, profile.location].filter(Boolean);
+        lines.push(contact.join(' | '));
+        lines.push('');
+        lines.push('Professional Summary');
+        lines.push('--------------------');
+        lines.push(profile.summary || 'A focused professional with strong results.');
+        lines.push('');
+        lines.push('Skills');
+        lines.push('--------------------');
+        lines.push(profile.skills.join(', '));
+        lines.push('');
+        if (profile.experience.length) {
+          lines.push('Experience');
+          lines.push('--------------------');
+          profile.experience.forEach((item) => {
+            lines.push(`${item.role} at ${item.company}`);
+            if (item.years) lines.push(`Dates: ${item.years}`);
+            if (item.details) lines.push(item.details);
+            lines.push('');
+          });
+        }
+        if (profile.education.length) {
+          lines.push('Education');
+          lines.push('--------------------');
+          profile.education.forEach((item) => {
+            const degree = `${item.degree} | ${item.school}`.trim();
+            lines.push(`${degree}${item.years ? ` (${item.years})` : ''}`);
+          });
+        }
+        return lines.join('\n').trim();
+      }
+
+      function updatePreviewStats() {
+        const profile = {
+          skills: parseSkills(getFormValues().skills),
+          experience: parseExperience(getFormValues().experience),
+        };
+        previewMeta.textContent = `${profile.skills.length} skill${profile.skills.length === 1 ? '' : 's'} • ${profile.experience.length} experience${profile.experience.length === 1 ? '' : 's'}`;
+      }
+
+      function saveDraft() {
+        localStorage.setItem(storageKey, JSON.stringify(getFormValues()));
+        statusPill.textContent = 'Auto-saved locally';
+      }
+
+      function loadDraft() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey));
+          if (saved) {
+            Object.entries(saved).forEach(([key, value]) => {
+              const element = document.getElementById(key);
+              if (element) element.value = value;
+            });
+          }
+        } catch (error) {
+          console.warn('Unable to restore draft', error);
+        }
+      }
+
+      function applyProfile(profile) {
+        Object.entries(profile).forEach(([key, value]) => {
+          const element = document.getElementById(key);
+          if (element) element.value = value;
+        });
+      }
+
+      function renderResume() {
+        preview.textContent = buildResumeText();
+        updatePreviewStats();
+        saveDraft();
+      }
+
+      async function copyResume() {
+        try {
+          await navigator.clipboard.writeText(buildResumeText());
+          statusPill.textContent = 'Copied to clipboard';
+        } catch (error) {
+          statusPill.textContent = 'Copy unavailable';
+        }
+      }
+
+      function downloadResume() {
+        const text = buildResumeText();
+        const name = (getFormValues().full_name || 'resume').trim().replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'resume';
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${name}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        statusPill.textContent = 'Downloaded as text';
+      }
+
+      function clearForm() {
+        document.querySelectorAll('input, textarea').forEach((element) => {
+          element.value = '';
+        });
+        renderResume();
+      }
+
+      generateBtn.addEventListener('click', renderResume);
+      sampleBtn.addEventListener('click', () => {
+        applyProfile(sampleProfile);
+        renderResume();
+      });
+      clearBtn.addEventListener('click', clearForm);
+      copyBtn.addEventListener('click', copyResume);
+      downloadBtn.addEventListener('click', downloadResume);
+      ['input', 'textarea'].forEach((eventName) => {
+        document.querySelectorAll('input, textarea').forEach((element) => {
+          element.addEventListener(eventName, renderResume);
+        });
+      });
+
+      loadDraft();
+      renderResume();
+    </script>
+  </body>
+</html>
